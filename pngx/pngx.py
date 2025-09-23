@@ -318,6 +318,7 @@ class PaperlessNGX(BaseClass):
                         correspondent=correspondent_id,
                         dateres=dateres,
                         nameres=nameres,
+                        tries=tries,
                         remove=remove,
                     )
                     for file in filenames
