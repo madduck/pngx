@@ -20,8 +20,10 @@ def validate_url(ctx: click.Context, param: click.Parameter, value: URL) -> URL:
     if value is not None:
         try:
             url = URL(value)
+
             if not url.is_absolute():
                 raise click.BadParameter(f"URL is not absolute: {value}")
+
             return url
 
         except TypeError as err:
