@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import datetime
 import logging
 import random
 import re
@@ -11,6 +12,7 @@ from typing import TYPE_CHECKING
 import aiohttp
 import pypaperless.exceptions
 from aiofile import async_open
+from dateutil import parser as dtparser
 from pypaperless import Paperless
 from pypaperless.models.common import (
     MatchingAlgorithmType,
@@ -353,7 +355,7 @@ class PaperlessNGX(BaseClass):
     @staticmethod
     def _get_creation_date(
         filename: str, dateres: list[str]
-    ) -> tuple[str | None, str]:
+    ) -> tuple[datetime.datetime | None, str]:
         for rgx in dateres:
             m: re.Match[str] | None = re.match(rgx, filename)
             if not m:
@@ -361,9 +363,23 @@ class PaperlessNGX(BaseClass):
 
             matchdict: dict[str, Any] = m.groupdict()
 
-            if ret := matchdict.get("date"):
-                logger.debug(f"Extracted date {ret} from file named {filename}")
-                return ret, matchdict.get("remainder", filename)
+            retdate = None
+            if isodate := matchdict.get("isodate"):
+                retdate = datetime.datetime.fromisoformat(isodate)
+            elif (
+                (year := matchdict.get("year"))
+                and (month := matchdict.get("month"))
+                and (day := matchdict.get("day"))
+            ):
+                retdate = datetime.datetime(year, month, day)
+            elif date := matchdict.get("date"):
+                retdate = dtparser.parse(date)
+
+            if retdate:
+                logger.debug(
+                    f"Extracted date {retdate} from file named {filename}"
+                )
+                return retdate, matchdict.get("remainder", filename)
 
         logger.debug(f"Failed to extract date from file named {filename}")
         return None, filename
@@ -373,7 +389,7 @@ class PaperlessNGX(BaseClass):
         file: pathlib.Path,
         dateres: list[str] | None = None,
         nameres: list[str] | None = None,
-    ) -> tuple[str | None, str]:
+    ) -> tuple[datetime.date | None, str]:
         filename: str = str(file.stem)
         if dateres:
             creationdate, filename = self._get_creation_date(filename, dateres)

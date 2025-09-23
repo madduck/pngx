@@ -8,32 +8,26 @@ write_to = "_version.py"
 [project]
 name = "pngx"
 version = "0.0.1"
-authors = [
-  { name="martin f. krafft", email="pngx@pobox.madduck.net" },
-]
+authors = [{ name = "martin f. krafft", email = "pngx@pobox.madduck.net" }]
 description = "A tool to interact with Paperless NGX"
 readme = "README.md"
 requires-python = ">=3.11"
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
 ]
 
 dependencies = [
   "pypaperless",
   "click_extra",
   "aiofile",
-  "platformdirs"
+  "platformdirs",
+  "python-dateutil",
 ]
 
 [project.optional-dependencies]
-dev= [
-  "ipdb",
-  "mypy",
-  "ruff",
-  "pre-commit"
-]
+dev = ["ipdb", "mypy", "ruff", "pre-commit", "types-python-dateutil"]
 
 [project.scripts]
 pngx = "pngx.cli:main"
