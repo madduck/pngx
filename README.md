@@ -129,14 +129,14 @@ Options:
 To contribute, please ensure you have the appropriate dependencies installed:
 
 ```
-$ pip install -e .[dev]
+pip install -e .[dev]
 ```
 
 and then install the Git pre-commit hooks that ensure that any commits conform
 with the Flake8 and Black conventions used by this project:
 
 ```
-$ pre-commit install
+pre-commit install
 ```
 
 ## Legalese
