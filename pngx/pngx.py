@@ -422,7 +422,7 @@ class PaperlessNGX(BaseClass):
         tries: int = 1,
         remove: bool = False,
     ) -> int | str | tuple[int, int] | None:
-        creationdate, title = self._parse_filename(file)
+        creationdate, title = self._parse_filename(file, dateres, nameres)
 
         ret = None
         try:
