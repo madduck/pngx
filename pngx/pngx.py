@@ -264,6 +264,7 @@ class PaperlessNGX(BaseClass):
         dateres: list[str] | None = None,
         nameres: list[str] | None = None,
         tries: int = 1,
+        remove: bool = False,
     ) -> None:
         if not filenames:
             return
@@ -317,6 +318,7 @@ class PaperlessNGX(BaseClass):
                         correspondent=correspondent_id,
                         dateres=dateres,
                         nameres=nameres,
+                        remove=remove,
                     )
                     for file in filenames
                 ]
@@ -417,11 +419,13 @@ class PaperlessNGX(BaseClass):
         dateres: list[str] | None = None,
         nameres: list[str] | None = None,
         tries: int = 1,
+        remove: bool = False,
     ) -> int | str | tuple[int, int] | None:
         creationdate, title = self._parse_filename(file)
 
+        ret = None
         try:
-            return await self._do_upload(
+            ret = await self._do_upload(
                 file=file,
                 title=title,
                 tags=tags,
@@ -448,6 +452,11 @@ class PaperlessNGX(BaseClass):
             logger.exception(
                 f"Received other exception during upload of file {file}: {err}"
             )
+
+        else:
+            if remove:
+                file.unlink()
+            return ret
 
         if (tries := tries - 1) > 0:
             logger.info(f"Upload of {file} failed, retrying {tries} time(s)…")

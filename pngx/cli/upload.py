@@ -60,6 +60,10 @@ from pngx.pngx import PaperlessNGX
     default=3,
     help="Retry this many times to upload documents",
 )
+@click.option(
+    "--monitor", "-m", is_flag=True, help="Upload files in paths as they appear"
+)
+@click.option("--remove", is_flag=True, help="Remove files once uploaded")
 @click.argument("filenames", type=click.Path(path_type=pathlib.Path), nargs=-1)
 @click.pass_obj
 @asyncio_run
@@ -75,6 +79,7 @@ async def upload(
     dateres: list[str],
     nameres: list[str],
     tries: int,
+    remove: bool,
 ) -> None:
     """Upload files to Paperless NGX"""
     try:
@@ -90,6 +95,7 @@ async def upload(
                 dateres=dateres,
                 nameres=nameres,
                 tries=tries,
+                remove=remove,
             )
 
     except PaperlessNGX.Exception as err:
