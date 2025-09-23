@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
     from pngx.wrapper import Cache
 
-    BaseClass = contextlib.AbstractContextManager["PaperlessNGX"]
+    BaseClass = contextlib.AbstractContextManager
 else:
     BaseClass = object
 
@@ -39,7 +39,7 @@ else:
 logger = logging.getLogger(__name__)
 
 
-class PaperlessNGX(BaseClass):
+class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
     class Exception(RuntimeError):
         pass
 
