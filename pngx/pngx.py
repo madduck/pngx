@@ -344,8 +344,9 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
                     logger.error(f"Invalid regular expression: {rgx}")
                     continue
 
+                prev = title
                 title = re.sub(parts[1], parts[2], title)
-                logger.debug(f"namere: {title} ~= {rgx} → {title}")
+                logger.debug(f"namere: {prev} ~= {rgx} → {title}")
 
             else:
                 logger.error(f"Regular expression must start with 's': {rgx}")
