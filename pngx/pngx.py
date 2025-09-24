@@ -7,6 +7,7 @@ import datetime
 import logging
 import random
 import re
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 import aiohttp
@@ -150,7 +151,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         raise self.APINotConnectedError
 
     async def _make_permission_table(
-        self, groups: list[str] | None = None
+        self, groups: Iterable[str] | None = None
     ) -> PermissionTableType:
         if groups:
             return PermissionTableType(
@@ -168,10 +169,10 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
 
     async def _get_or_make_tags(
         self,
-        tags: list[str],
+        tags: Iterable[str],
         *,
         owner: str | None,
-        groups: list[str] | None,
+        groups: Iterable[str] | None,
         make: bool = True,
         is_inbox_tag: bool = False,
         is_insensitive: bool = True,
@@ -218,7 +219,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         correspondent: str | None,
         *,
         owner: str | None = None,
-        groups: list[str] | None = None,
+        groups: Iterable[str] | None = None,
         make: bool = True,
         is_insensitive: bool = True,
         match: str = "",
@@ -255,16 +256,16 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
 
     async def upload(
         self,
-        filenames: list[pathlib.Path],
+        filenames: Iterable[pathlib.Path],
         *,
         owner: str | None = None,
-        groups: list[str] | None = None,
+        groups: Iterable[str] | None = None,
         correspondent: str | None = None,
         correspondent_must_exist: bool = False,
-        tags: list[str] | None = None,
+        tags: Iterable[str] | None = None,
         tags_must_exist: bool = False,
-        dateres: list[str] | None = None,
-        nameres: list[str] | None = None,
+        dateres: Iterable[str] | None = None,
+        nameres: Iterable[str] | None = None,
         tries: int = 1,
         remove: bool = False,
     ) -> None:
@@ -332,7 +333,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
 
         return None
 
-    def _make_title(self, filename: str, nameres: list[str] | None) -> str:
+    def _make_title(self, filename: str, nameres: Iterable[str] | None) -> str:
         title: str = filename
         for rgx in nameres or []:
             if rgx[0] == "s":
@@ -354,7 +355,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
 
     @staticmethod
     def _get_creation_date(
-        filename: str, dateres: list[str]
+        filename: str, dateres: Iterable[str]
     ) -> tuple[datetime.datetime | None, str]:
         for rgx in dateres:
             m: re.Match[str] | None = re.match(rgx, filename)
@@ -387,8 +388,8 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
     def _parse_filename(
         self,
         file: pathlib.Path,
-        dateres: list[str] | None = None,
-        nameres: list[str] | None = None,
+        dateres: Iterable[str] | None = None,
+        nameres: Iterable[str] | None = None,
     ) -> tuple[datetime.date | None, str]:
         filename: str = str(file.stem)
         if dateres:
@@ -430,11 +431,11 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         file: pathlib.Path,
         *,
         owner: str | None,
-        groups: list[str] | None,
-        tags: list[int] | None,
+        groups: Iterable[str] | None,
+        tags: Iterable[int] | None,
         correspondent: int | None,
-        dateres: list[str] | None = None,
-        nameres: list[str] | None = None,
+        dateres: Iterable[str] | None = None,
+        nameres: Iterable[str] | None = None,
         tries: int = 1,
         remove: bool = False,
     ) -> int | str | tuple[int, int] | None:
