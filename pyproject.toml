@@ -24,6 +24,7 @@ dependencies = [
   "aiofile",
   "platformdirs",
   "python-dateutil",
+  "asyncinotify",
 ]
 
 [project.optional-dependencies]
