@@ -77,6 +77,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> Literal[False]:
+        _ = exc_type, exc_val, exc_tb
         return False
 
     @contextlib.asynccontextmanager
