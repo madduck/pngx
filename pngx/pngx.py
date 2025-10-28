@@ -374,7 +374,10 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
                 and (month := matchdict.get("month"))
                 and (day := matchdict.get("day"))
             ):
-                retdate = datetime.datetime(year, month, day)
+                try:
+                    retdate = datetime.datetime(int(year), int(month), int(day))
+                except TypeError:
+                    retdate = dtparser.parse(f"{year}-{month}-{day}")
             elif date := matchdict.get("date"):
                 retdate = dtparser.parse(date)
 
