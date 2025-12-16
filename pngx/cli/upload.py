@@ -60,9 +60,6 @@ from pngx.pngx import PaperlessNGX
     default=3,
     help="Retry this many times to upload documents",
 )
-@click.option(
-    "--monitor", "-m", is_flag=True, help="Upload files in paths as they appear"
-)
 @click.option("--remove", is_flag=True, help="Remove files once uploaded")
 @click.argument("filenames", type=click.Path(path_type=pathlib.Path), nargs=-1)
 @click.pass_obj
