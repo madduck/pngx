@@ -1,15 +1,12 @@
 # needed < 3.14 so that annotations aren't evaluated
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Callable, Mapping
+from typing import Any
 
-if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
-    from typing import Any
+from pypaperless.models.common import PermissionTableType
 
-    from pypaperless.models.common import PermissionTableType
-
-    type Cache = dict[str, int]
+type Cache = dict[str, int]
 
 
 class PaperlessObjectWrapper:

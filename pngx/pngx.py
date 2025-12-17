@@ -5,10 +5,12 @@ import asyncio
 import contextlib
 import datetime
 import logging
+import pathlib
 import random
 import re
-from collections.abc import Iterable
-from typing import TYPE_CHECKING, Never, cast
+from collections.abc import AsyncGenerator, Iterable
+from types import TracebackType
+from typing import TYPE_CHECKING, Any, Literal, Never, Type, cast
 
 import aiohttp
 import pypaperless.exceptions
@@ -23,16 +25,9 @@ from pypaperless.models.common import (
 from pypaperless.models.documents import Document
 from yarl import URL
 
-from pngx.wrapper import PaperlessObjectWrapper
+from pngx.wrapper import Cache, PaperlessObjectWrapper
 
 if TYPE_CHECKING:
-    import pathlib
-    from collections.abc import AsyncGenerator
-    from types import TracebackType
-    from typing import Any, Literal, Type
-
-    from pngx.wrapper import Cache
-
     BaseClass = contextlib.AbstractContextManager
 else:
     BaseClass = object
