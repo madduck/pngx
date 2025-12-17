@@ -8,7 +8,7 @@ import logging
 import random
 import re
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Never
+from typing import TYPE_CHECKING, Never, cast
 
 import aiohttp
 import pypaperless.exceptions
@@ -20,6 +20,7 @@ from pypaperless.models.common import (
     PermissionSetType,
     PermissionTableType,
 )
+from pypaperless.models.documents import Document
 from yarl import URL
 
 from pngx.wrapper import PaperlessObjectWrapper
@@ -502,5 +503,16 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
     async def tags(self) -> Cache | Never:
         if self._api_tags is not None:
             return await self._api_tags.get_all()
+
+        raise self.APINotConnectedError
+
+    async def documents(self, **terms: Any) -> AsyncGenerator[Document]:
+        if self._api is not None:
+            return cast(
+                AsyncGenerator[Document],
+                self._api.documents.search(
+                    " ".join([":".join(kvpair) for kvpair in terms.items()])
+                ),
+            )
 
         raise self.APINotConnectedError
