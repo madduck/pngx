@@ -8,7 +8,7 @@ import logging
 import random
 import re
 from collections.abc import Iterable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Never
 
 import aiohttp
 import pypaperless.exceptions
@@ -499,7 +499,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
             logger.error(f"Upload of {file} failed all retries.")
             return None
 
-    async def tags(self) -> Cache:
+    async def tags(self) -> Cache | Never:
         if self._api_tags is not None:
             return await self._api_tags.get_all()
 
