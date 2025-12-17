@@ -12,6 +12,7 @@ from yarl import URL
 
 from pngx.pngx import PaperlessNGX
 
+from .check import check
 from .monitor import monitor
 from .tags import tags
 from .upload import upload
@@ -91,6 +92,7 @@ def pngx(
 pngx.add_command(tags)
 pngx.add_command(upload)
 pngx.add_command(monitor)
+pngx.add_command(check)
 
 
 def main() -> Any:
