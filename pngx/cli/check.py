@@ -56,12 +56,12 @@ async def check(
                 ]
 
                 if not results:
-                    logger.info(f"{f} has not been uploaded")
+                    logger.info(f" MISS: {f}")
                     continue
 
                 assert len(results) == 1
                 furl = url / str(results[0].id)
-                logger.info(f"File {f} is at {furl}")
+                logger.info(f"FOUND: {f} at {furl}")
 
                 if shortcut or shortcut_url is not None:
                     res = create_url_shortcut(furl, f)
@@ -69,7 +69,7 @@ async def check(
 
                 if delete:
                     f.unlink()
-                    logger.debug("Unlinked: {f}")
+                    logger.debug(f"Unlinked: {f}")
 
     except PaperlessNGX.Exception as err:
         raise click.UsageError(str(err)) from err
