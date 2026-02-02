@@ -12,12 +12,9 @@ logger = logging.getLogger(__name__)
 
 
 def create_url_shortcut(url: URL, path: pathlib.Path) -> pathlib.Path:
-    scpath = path.with_suffix(f"{path.suffix}.url")
+    scpath = path.with_suffix(f"{path.suffix}.html")
     with open(scpath, "w") as f:
-        print("[InternetShortcut]", file=f)
-        print(f"URL={url}", file=f)
-        print(r"IconFile=C:\Windows\System32\SHELL32.dll", file=f)
-        print("IconIndex=132", file=f)
+        print(f"<script>window.location.href='{url}'</script>", file=f)
 
     return scpath
 
