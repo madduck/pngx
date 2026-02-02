@@ -52,7 +52,7 @@ async def check(
                 checksum = hashlib.md5(f.read_bytes()).hexdigest()
 
                 results = [
-                    d async for d in await pngx.documents(checksum=checksum)
+                    d async for d in pngx.documents(checksum__iexact=checksum)
                 ]
 
                 if not results:

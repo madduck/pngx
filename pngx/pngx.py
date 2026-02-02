@@ -10,7 +10,7 @@ import random
 import re
 from collections.abc import AsyncGenerator, Iterable
 from types import TracebackType
-from typing import TYPE_CHECKING, Any, Literal, Never, Type, cast
+from typing import TYPE_CHECKING, Any, Literal, Never, Type
 
 import aiohttp
 import pypaperless.exceptions
@@ -502,12 +502,9 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         raise self.APINotConnectedError
 
     async def documents(self, **terms: Any) -> AsyncGenerator[Document]:
-        if self._api is not None:
-            return cast(
-                AsyncGenerator[Document],
-                self._api.documents.search(
-                    " ".join([":".join(kvpair) for kvpair in terms.items()])
-                ),
-            )
+        if self._api is None:
+            raise self.APINotConnectedError
 
-        raise self.APINotConnectedError
+        async with self._api.documents.reduce(**terms):
+            async for doc in self._api.documents:
+                yield doc
