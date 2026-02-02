@@ -29,7 +29,7 @@ async def taglist(pngx: PaperlessNGX, zero: bool, ids: bool) -> None:
     """List the available tags in Paperless NGX"""
     try:
         async with pngx.connect():
-            tags = await pngx.tags()
+            tags: dict[str, int] = await pngx.tags() or {}
             if ids:
                 tags_list = [f"{tag} ({id})" for tag, id in tags.items()]
             else:
