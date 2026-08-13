@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from pypaperless.models.common import PermissionTableType
+from pypaperless.models.mixins.securable import Permissions
 
 type Cache = dict[str, int]
 
@@ -28,7 +28,7 @@ class PaperlessObjectWrapper:
         make: bool = False,
         make_args: Mapping[str, Any] | None = None,
         owner: str | None = None,
-        permissions_table: PermissionTableType | None = None,
+        permissions_table: Permissions | None = None,
         draft_cb: Callable[..., None] | None = None,
     ) -> int:
         try:

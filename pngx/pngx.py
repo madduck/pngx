@@ -16,13 +16,10 @@ import aiohttp
 import pypaperless.exceptions
 from aiofile import async_open
 from dateutil import parser as dtparser
-from pypaperless import Paperless
-from pypaperless.models.common import (
-    MatchingAlgorithmType,
-    PermissionSetType,
-    PermissionTableType,
-)
-from pypaperless.models.documents import Document
+from pypaperless import PaperlessClient
+from pypaperless.models import Document
+from pypaperless.models.mixins.data_fields import MatchingAlgorithm
+from pypaperless.models.mixins.securable import Permissions
 from yarl import URL
 
 from pngx.wrapper import Cache, PaperlessObjectWrapper
@@ -57,7 +54,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         self._url = url
         self._token = token
         self._no_act = no_act
-        self._api: Paperless | None = None
+        self._api: PaperlessClient | None = None
         self._api_users: PaperlessObjectWrapper | None = None
         self._api_groups: PaperlessObjectWrapper | None = None
         self._api_tags: PaperlessObjectWrapper | None = None
@@ -87,13 +84,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         if not token:
             raise self.MissingConfigError("API token")
 
-        async with contextlib.AsyncExitStack() as stack:
-            session = await stack.enter_async_context(
-                aiohttp.ClientSession(timeout=self._timeout)
-            )
-            self._api = await stack.enter_async_context(
-                Paperless(url, token, session=session)
-            )
+        async with PaperlessClient(str(url), token) as self._api:
             if self._api is None:
                 raise self.APINotConnectedError
 
@@ -109,7 +100,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
                 self._api.document_types
             )
 
-            yield self
+        yield self
 
         self._api = None
         self._api_users = None
@@ -147,22 +138,18 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
             return await self._api_doctypes.get_id_by_name(doctype, **args)
         raise self.APINotConnectedError
 
-    async def _make_permission_table(
+    async def _make_permissions(
         self, groups: Iterable[str] | None = None
-    ) -> PermissionTableType:
-        if groups:
-            return PermissionTableType(
-                view=PermissionSetType(
-                    groups=[],
-                ),
-                change=PermissionSetType(
-                    groups=[
-                        await self._get_group_id_by_name(g) for g in groups
-                    ],
-                ),
-            )
+    ) -> Permissions:
+        perms = Permissions()
 
-        return PermissionTableType()
+        if groups:
+            perms.view.groups = []
+            perms.change.groups = [
+                await self._get_group_id_by_name(g) for g in groups
+            ]
+
+        return perms
 
     async def _get_or_make_tags(
         self,
@@ -174,12 +161,10 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         is_inbox_tag: bool = False,
         is_insensitive: bool = True,
         match: str = "",
-        matching_algorithm: MatchingAlgorithmType = MatchingAlgorithmType.NONE,
+        matching_algorithm: MatchingAlgorithm = MatchingAlgorithm.NONE,
         color: str = "#%06x" % random.randint(0, 2**24),
     ) -> list[int]:
-        perms: PermissionTableType | None = await self._make_permission_table(
-            groups
-        )
+        perms = await self._make_permission_table(groups)
         ret: list[int] = []
         for t in tags:
             try:
@@ -194,7 +179,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
                             "matching_algorithm": matching_algorithm,
                             "color": color,
                         },
-                        permissions_table=perms,
+                        permissions=perms,
                         owner=(
                             await self._get_user_id_by_name(owner)
                             if owner
@@ -220,7 +205,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         make: bool = True,
         is_insensitive: bool = True,
         match: str = "",
-        matching_algorithm: MatchingAlgorithmType = MatchingAlgorithmType.AUTO,
+        matching_algorithm: MatchingAlgorithm = MatchingAlgorithm.AUTO,
         color: str = "#%06x" % random.randint(0, 2**24),
     ) -> int | None:
         if correspondent is None:
