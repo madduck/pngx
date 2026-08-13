@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 dependencies = [
-  "pypaperless",
+  "pypaperless < 6",
   "click_extra",
   "aiofile",
   "platformdirs",
