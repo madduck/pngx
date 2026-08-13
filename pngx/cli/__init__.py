@@ -40,7 +40,7 @@ def validate_url(ctx: click.Context, param: click.Parameter, value: URL) -> URL:
 
 
 logging.getLogger("click_extra").setLevel(logging.WARNING)
-logger: logging.Logger = clickx.new_extra_logger(
+logger: logging.Logger = clickx.new_logger(
     format=("{asctime} {name} {levelname} {message} ({filename}:{lineno})"),
     datefmt="%F %T",
     level=logging.WARNING,
