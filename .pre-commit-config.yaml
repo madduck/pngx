@@ -6,7 +6,6 @@ repos:
     hooks:
       - id: mypy
         additional_dependencies:
-          - pydantic
           - click
           - types-python-dateutil
   - repo: https://github.com/astral-sh/ruff-pre-commit
