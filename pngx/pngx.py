@@ -265,6 +265,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         nameres: Iterable[str] | None = None,
         tries: int = 1,
         remove: bool = False,
+        garbage_folder: pathlib.Path | None = None,
     ) -> None:
         if not filenames:
             return
@@ -320,6 +321,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
                         nameres=nameres,
                         tries=tries,
                         remove=remove,
+                        garbage_folder=garbage_folder,
                     )
                     for file in filenames
                 ]
@@ -439,6 +441,7 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
         nameres: Iterable[str] | None = None,
         tries: int = 1,
         remove: bool = False,
+        garbage_folder: pathlib.Path | None = None,
     ) -> int | str | tuple[int, int] | None:
         creationdate, title = self._parse_filename(file, dateres, nameres)
 
@@ -474,7 +477,12 @@ class PaperlessNGX(BaseClass):  # type: ignore[type-arg]
 
         else:
             if remove:
-                file.unlink()
+                if garbage_folder is None:
+                    file.unlink()
+                else:
+                    garbage_folder.mkdir(exist_ok=True)
+                    garbage_file = file
+                    garbage_file.rename(garbage_folder / file.name)
             return ret
 
         if (tries := tries - 1) > 0:

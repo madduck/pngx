@@ -156,6 +156,30 @@ async def _filter_event(event: Event, done: set[pathlib.Path]) -> bool:
         return False
 
 
+def _setup_watches(
+    inotify: RecursiveInotify,
+    folders: list[pathlib.Path],
+    garbage_folder: pathlib.Path | None,
+) -> dict[pathlib.Path, pathlib.Path]:
+    garbages: dict[pathlib.Path, pathlib.Path] = {}
+    for folder in folders:
+        if not folder.is_dir():
+            raise click.BadArgumentUsage(f"Not a folder: {folder}")
+        watches = inotify.add_recursive_watch(folder, Mask.CLOSE_WRITE)
+
+        if garbage_folder is not None:
+            f = garbage_folder
+            if not garbage_folder.is_dir():
+                if not garbage_folder.is_absolute():
+                    f = folder / garbage_folder
+                    for watch in watches:
+                        if watch.path == f:
+                            inotify.rm_watch(watch)
+            garbages[folder] = f
+
+    return garbages
+
+
 @click.command
 @click.option("--owner", "-o", help="Owner for uploaded documents")
 @click.option(
@@ -207,6 +231,12 @@ async def _filter_event(event: Event, done: set[pathlib.Path]) -> bool:
 )
 @click.option("--remove", is_flag=True, help="Remove files once uploaded")
 @click.option(
+    "--garbage-folder",
+    type=click.Path(path_type=pathlib.Path),
+    default=None,
+    help="Move files to this folder when done, instead of removing",
+)
+@click.option(
     "--dryrun", is_flag=True, help="Don't actually upload (or remove)"
 )
 @click.argument("folders", type=click.Path(path_type=pathlib.Path), nargs=-1)
@@ -226,6 +256,7 @@ async def monitor(
     tries: int,
     remove: bool,
     dryrun: bool,
+    garbage_folder: pathlib.Path | None = None,
 ) -> None:
     """Monitor folders for new files and upload them"""
 
@@ -236,10 +267,7 @@ async def monitor(
             with RecursiveInotify() as inotify:
                 done: set[pathlib.Path] = set()
 
-                for folder in folders:
-                    if not folder.is_dir():
-                        raise click.BadArgumentUsage(f"Not a folder: {folder}")
-                    inotify.add_recursive_watch(folder, Mask.CLOSE_WRITE)
+                garbages = _setup_watches(inotify, folders, garbage_folder)
 
                 async for event in inotify:
                     if event is None:
@@ -278,6 +306,7 @@ async def monitor(
                             nameres=nameres,
                             tries=tries,
                             remove=remove,
+                            garbage_folder=garbages.get(event.watch.path),
                         )
 
     except PaperlessNGX.Exception as err:
